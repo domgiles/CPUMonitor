@@ -1,0 +1,23 @@
+# Build output and local tool caches
+/classes/
+/out/
+/.build/
+/jar/
+/test/output/
+
+# Generated runtime distribution (keep the launch scripts)
+/cpumonitor/lib/
+/cpumonitor/README.md
+/cpumonitor/docs/
+/cpumonitor/bin/*.xml
+
+# Local host configuration and recordings
+/cpu.xml
+cpu*.csv
+
+*.log
+*.zip
+.idea/
+*.iml
+/.data/
+.DS_Store

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<project name="CPU Monitor" default="all"
+         basedir="..">
+  <property file="build.properties"/>
+  <property name="devroot" location="${basedir}"/>
+  <property name="mylib" location="${devroot}/lib"/>
+  <property name="output.dir" location="classes"/>
+  <property name="source.dir" location="src"/>
+  <property name="jar.dir" location="${basedir}/jar"/>
+  <property name="utilities.dir" location="${devroot}/Utilities/Utilities"/>
+  <property name="run.dir" location="${basedir}"/>
+  <property name="distribution" location="${basedir}/cpumonitor"/>
+  <property name="jdk.dir" location="/System/Library/Java/JavaVirtualMachines/1.6.0.jdk/Contents/Home"/>
+  <!-- JAXB Properties -->
+  <!-- Configuration -->
+  <property name="jaxb.cpumonitor.src.dir" location="${source.dir}/com/dom/cpumonitor/jaxb"/>
+  <property name="jaxb.cpumonitor.package.name" value="com.dom.cpumonitor.jaxb"/>
+  <property name="cpumonitor.schema.file" location="${source.dir}/CPUMonitor.xsd"/>
+  <path id="requiredLibs">
+    <pathelement location="${mylib}/utilities.jar"/>
+    <pathelement location="${mylib}/forms-1.0.4.jar"/>
+    <pathelement location="${mylib}/jsch-0.1.50.jar"/>
+    <pathelement location="${mylib}/commons-cli-1.2.jar"/>
+    <pathelement location="${mylib}/google-collect-1.0.jar"/>
+  </path>
+  <path id="classpath">
+    <path refid="requiredLibs"/>
+  </path>
+  <target name="init">
+    <tstamp/>
+    <mkdir dir="${output.dir}"/>
+    <mkdir dir="${jar.dir}"/>
+  </target>
+   <target name="purge cpumonitor jaxb source" description="Clean the JAXB source">
+    <delete includeemptydirs="true" quiet="false" verbose="true">
+      <fileset dir="${jaxb.cpumonitor.src.dir}" includes="**/*"/>
+    </delete>
+  </target>
+  <target name="create cpumonitor jaxb" description="Compile cpumonitor XML Schema" depends="purge cpumonitor jaxb source">
+    <exec executable="${jdk.dir}/bin/xjc">
+        <arg value="-d"/>
+        <arg value="${source.dir}"/>
+        <arg value="-p"/>
+        <arg value="${jaxb.cpumonitor.package.name}"/>
+        <arg value="${cpumonitor.schema.file}"/>
+    </exec>
+  </target>
+  <target name="all" description="Build the project" depends="createjar,compile"/>
+  <target name="clean" description="Clean the project">
+    <delete includeemptydirs="true" quiet="true">
+      <fileset dir="${output.dir}" includes="**/*"/>
+      <fileset dir="${jar.dir}" includes="**/*"/>
+    </delete>
+  </target>
+  <target name="compile" depends="init" description="compile the source ">
+    <buildnumber file="${basedir}/build.properties"/>
+    <javac srcdir="${source.dir}" destdir="${output.dir}" debug="off">
+      <classpath refid="classpath"/>
+    </javac>
+  </target>
+  <target name="createjar" depends="clean,compile"
+          description="generate the distribution">
+    <jar destfile="${jar.dir}/cpumonitor.jar" >
+      <manifest>
+        <attribute name="Main-Class" value="com.dom.cpumonitor.CPUMonitorMain"/>
+      </manifest>
+      <fileset dir="${output.dir}">
+        <include name="**/*.class"/>
+      </fileset>
+      <fileset dir="src">
+        <include name="**/*.properties"/>
+      </fileset>
+      <fileset dir="${basedir}">
+        <include name="images/*.gif"/>
+        <include name="images/*.jpg"/>
+        <include name="images/*.png"/>
+      </fileset>
+      <zipgroupfileset dir="${mylib}" includes="jsch-0.1.50.jar,google-collect-1.0.jar,commons-cli-1.2.jar,forms-1.0.4.jar,utilities.jar"/>
+    </jar>
+  </target>
+  <target name="deploy" depends="createjar">
+    <copy todir="${distribution}/lib">
+      <fileset file="${jar.dir}/cpumonitor.jar"/>
+    </copy>
+    <copy todir="${distribution}/source">
+      <fileset dir="${basedir}/src">
+        <include name="com/dom/cpumonitor/osmonitor/*.java"/>
+      </fileset>
+    </copy>
+    <!--<copy todir="${distribution}/schema">
+      <fileset dir="${source.dir}">
+        <include name="*.xsd"/>
+      </fileset>
+    </copy>-->
+  </target>
+</project>
