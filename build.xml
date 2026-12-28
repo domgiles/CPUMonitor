@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    To do a full deployment, run "ant" with nothing after it. That is the same as "ant deploy":
+    it cleans, compiles, builds cpumonitor.jar and puts a copy that's ready to run in cpumonitor/.
+
+    "ant -p" lists the other targets.
+-->
+<project name="CPU Monitor" default="deploy" basedir="." xmlns:ivy="antlib:org.apache.ivy.ant">
+    <description>
+CPU Monitor
+
+  ant             full deployment into cpumonitor/ (the default, same as "ant deploy")
+  ant run         compile and start it without deploying
+  ant zip         deploy, then make a dated ZIP to give to people
+  ant screenshots draw the guide's screenshots again
+    </description>
+    <property name="libs" location="lib"/>
+    <property name="output.dir" location="classes"/>
+    <property name="source.dir" location="src"/>
+    <property name="jar.dir" location="jar"/>
+    <property name="run.args" value=""/>
+    <property name="main.class" value="com.dom.cpumonitor.CPUMonitorMain"/>
+    <property name="distribution" location="cpumonitor"/>
+    <property name="licence.files" value="META-INF/LICENSE*,META-INF/NOTICE*"/>
+    <property name="javac.release" value="17"/>
+    <property name="ivy.cache.dir" location=".build/ivy-cache"/>
+
+    <path id="classpath"><fileset dir="${libs}" includes="*.jar"/></path>
+
+    <target name="download-libs" description="Fetch the libraries again; normal builds work offline">
+        <taskdef resource="org/apache/ivy/ant/antlib.xml" uri="antlib:org.apache.ivy.ant" classpath="ivy/ivy.jar"/>
+        <ivy:settings file="build-support/ivysettings.xml"/>
+        <ivy:resolve file="ivy.xml"/>
+        <ivy:retrieve pattern="${libs}/[artifact].[ext]" type="jar,bundle"/>
+    </target>
+
+    <target name="clean" description="Remove what the build made">
+        <delete dir="${output.dir}" quiet="true"/>
+        <delete dir="${jar.dir}" quiet="true"/>
+    </target>
+    <target name="compile" description="Compile the source">
+        <mkdir dir="${output.dir}"/>
+        <!-- US-ASCII on purpose: an IDE may compile with another encoding, so source text uses \u escapes. -->
+        <javac srcdir="${source.dir}" destdir="${output.dir}" release="${javac.release}" debug="on" encoding="US-ASCII" includeantruntime="false">
+            <classpath refid="classpath"/>
+        </javac>
+    </target>
+    <target name="run" depends="compile" description="Compile and start it (optional -Drun.args='...')">
+        <java classname="${main.class}" fork="true" failonerror="true">
+            <classpath><pathelement location="${output.dir}"/><pathelement location="resources"/><path refid="classpath"/></classpath>
+            <arg line="${run.args}"/>
+        </java>
+    </target>
+    <target name="test" description="Run the unit tests"><ant antfile="test/build.xml" target="test" inheritAll="false"/></target>
+    <target name="screenshots" description="Draw the guide's screenshots again, from made-up hosts"><ant antfile="test/build.xml" target="screenshots" inheritAll="false"/></target>
+
+    <target name="createjar" depends="clean,compile" description="Build jar/cpumonitor.jar only, with everything it needs inside">
+        <mkdir dir="${jar.dir}"/>
+        <!-- The libraries share some file names. Keep the first of each here; every library's own licence is also under META-INF/licences. -->
+        <jar destfile="${jar.dir}/cpumonitor.jar" duplicate="preserve">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+                <!-- The SSH library has classes for particular Java versions. -->
+                <attribute name="Multi-Release" value="true"/>
+            </manifest>
+            <fileset dir="${output.dir}" includes="**/*.class"/>
+            <fileset dir="resources" includes="schema/*.xsd,scripts/*.sh"/>
+            <zipgroupfileset dir="${libs}" includes="*.jar" excludes="META-INF/*.SF"/>
+            <zipfileset src="${libs}/commons-cli.jar" includes="${licence.files}" prefix="META-INF/licences/commons-cli"/>
+            <zipfileset src="${libs}/flatlaf.jar" includes="${licence.files}" prefix="META-INF/licences/flatlaf"/>
+            <zipfileset src="${libs}/jsch.jar" includes="${licence.files}" prefix="META-INF/licences/jsch"/>
+        </jar>
+    </target>
+    <target name="deploy" depends="createjar" description="FULL DEPLOYMENT (default): clean, compile, build and install into cpumonitor/">
+        <!-- Only what a build put there is cleared; your cpu.xml and recordings in bin are left alone. -->
+        <delete quiet="true"><fileset dir="${distribution}/lib" includes="*.jar"/></delete>
+        <delete dir="${distribution}/docs" quiet="true"/>
+        <copy file="${jar.dir}/cpumonitor.jar" todir="${distribution}/lib"/>
+        <copy todir="${distribution}/bin"><fileset dir="${basedir}/cpumonitor/bin" includes="cpumonitor,cpumonitor.bat"/></copy>
+        <copy file="resources/examples/cpu.xml" tofile="${distribution}/bin/cpu.example.xml"/>
+        <!-- The README for people using the tool, and the guide it links to. The one at the top of the source tree is for people building it. -->
+        <copy file="resources/deployment/README.md" todir="${distribution}"/>
+        <copy todir="${distribution}/docs"><fileset dir="docs" includes="guide/*.md,guide/images/*.png"/></copy>
+        <chmod file="${distribution}/bin/cpumonitor" perm="755" osfamily="unix"/>
+        <echo message="Deployed to ${distribution}. Start it with bin/cpumonitor (bin\cpumonitor.bat on Windows)."/>
+    </target>
+    <target name="zip" depends="deploy" description="Deploy, then make a dated ZIP without any local configuration or recordings">
+        <tstamp><format property="today" pattern="ddMMyyyy"/></tstamp>
+        <zip destfile="cpumonitor${today}.zip">
+            <zipfileset dir="${distribution}" prefix="cpumonitor" includes="README.md,lib/*.jar,docs/**,bin/cpumonitor.bat,bin/cpu.example.xml"/>
+            <zipfileset dir="${distribution}" prefix="cpumonitor" includes="bin/cpumonitor" filemode="755"/>
+        </zip>
+    </target>
+</project>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copy this to cpu.xml and change it to suit, or leave it and add hosts from the window. -->
+<CPUMonitor xmlns="http://www.dominicgiles.com/cpumonitor" Title="CPU Monitor">
+    <!-- Logging in with a password, read here from an environment variable. -->
+    <MonitoredNode>
+        <DisplayName>RAC node 1</DisplayName>
+        <HostName>rac1.example.com</HostName>
+        <Username>oracle</Username>
+        <Password>env(RAC_PASSWORD)</Password>
+        <Comment>Production cluster</Comment>
+    </MonitoredNode>
+    <!-- Logging in with an SSH key. Add a Password if the key has a passphrase. -->
+    <MonitoredNode>
+        <DisplayName>Application server</DisplayName>
+        <HostName>app1.example.com</HostName>
+        <Port>2222</Port>
+        <Username>opc</Username>
+        <PrivateKey>/home/me/.ssh/id_ed25519</PrivateKey>
+    </MonitoredNode>
+</CPUMonitor>

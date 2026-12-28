@@ -1,50 +1,14 @@
 package com.dom.cpumonitor;
 
-import java.util.ArrayList;
-import java.util.List;
-
-
-public class Preference {
-
-  private int refreshRate = 2;
-  private boolean dynamicallyReset = false;
-  private List<PreferenceListener> preferenceListeners = new ArrayList<PreferenceListener>();
-  
-
-  public Preference() {
-  }
-  
-  public Preference(int refreshRate, boolean dynamicallyReset) {
-    this.refreshRate = refreshRate;
-    this.dynamicallyReset = dynamicallyReset;
-  }
-
-  public void setRefreshRate(int refreshRate) {
-    this.refreshRate = refreshRate;
-    firePreferenceChanged();
-  }
-
-  public int getRefreshRate() {
-    return refreshRate * 1000;
-  }
-
-  public void setDynamicallyReset(boolean resizeIOChart) {
-    this.dynamicallyReset = resizeIOChart;
-    firePreferenceChanged();
-  }
-
-  public boolean isDynamicallyReset() {
-    return dynamicallyReset;
-  }
-
-  public void addPreferenceListener(PreferenceListener pl) {
-    preferenceListeners.add(pl);
-  }
-
-  private void firePreferenceChanged() {
-    for (PreferenceListener pl: preferenceListeners) {
-      pl.preferenceChanged();
+/** Choices that last until the application closes. The workers read them as they go. */
+final class Preference {
+    private volatile int refreshSeconds=2;
+    private volatile boolean rescaling=true;
+    int refreshSeconds() { return refreshSeconds; }
+    void setRefreshSeconds(int seconds) {
+        if(seconds<1 || seconds>10) throw new IllegalArgumentException("Refresh rate must be between 1 and 10 seconds");
+        refreshSeconds=seconds;
     }
-  }
-
+    boolean isRescaling() { return rescaling; }
+    void setRescaling(boolean rescaling) { this.rescaling=rescaling; }
 }

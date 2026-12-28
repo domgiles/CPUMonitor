@@ -1,0 +1,9 @@
+<ivy-module version="2.0">
+    <info organisation="com.dom" module="cpumonitor"/>
+    <configurations defaultconfmapping="default"><conf name="default"/></configurations>
+    <dependencies>
+        <dependency org="com.github.mwiede" name="jsch" rev="2.28.10" transitive="false"/>
+        <dependency org="commons-cli" name="commons-cli" rev="1.10.0"/>
+        <dependency org="com.formdev" name="flatlaf" rev="1.0"/>
+    </dependencies>
+</ivy-module>

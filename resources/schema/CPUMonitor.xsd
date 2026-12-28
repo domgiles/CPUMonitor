@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns="http://www.dominicgiles.com/cpumonitor"
+            targetNamespace="http://www.dominicgiles.com/cpumonitor"
+            elementFormDefault="qualified">
+  <xsd:element name="CPUMonitor">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element ref="MonitoredNode" minOccurs="0" maxOccurs="unbounded"/>
+      </xsd:sequence>
+      <xsd:attribute name="Title" default="CPU Monitor" type="xsd:string"/>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="MonitoredNode">
+    <xsd:complexType>
+      <xsd:all>
+        <!-- The name on the display. The host name is used when there isn't one. -->
+        <xsd:element name="DisplayName" type="xsd:token" minOccurs="0"/>
+        <xsd:element name="HostName" type="xsd:string"/>
+        <xsd:element name="Username" type="xsd:string"/>
+        <!-- The key's passphrase when there is a PrivateKey, and optional then. With neither, the standard keys in ~/.ssh are used. -->
+        <xsd:element name="Password" type="xsd:string" minOccurs="0"/>
+        <xsd:element name="Port" type="xsd:int" minOccurs="0"/>
+        <!-- No longer used, but older files may have it. -->
+        <xsd:element name="Position" type="xsd:string" minOccurs="0"/>
+        <xsd:element name="PrivateKey" type="xsd:string" minOccurs="0"/>
+        <xsd:element name="Comment" type="xsd:string" minOccurs="0"/>
+      </xsd:all>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>
