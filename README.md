@@ -39,5 +39,3 @@ and use the same files for the website.
 - `HostMonitor` holds the history for the display. Everything from there up belongs to the Swing event thread.
 - `HostsFile` reads and changes `cpu.xml`, keeping comments and anything edited by hand.
 - `Theme` and `Ui` came from Database Time Monitor. Keep the two in step.
-
-SwingBench has its own older copy of `com.dom.cpumonitor`, which its coordinator uses. Changes here don't reach it.

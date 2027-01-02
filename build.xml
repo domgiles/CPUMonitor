@@ -64,7 +64,7 @@ CPU Monitor
                 <attribute name="Multi-Release" value="true"/>
             </manifest>
             <fileset dir="${output.dir}" includes="**/*.class"/>
-            <fileset dir="resources" includes="schema/*.xsd,scripts/*.sh"/>
+            <fileset dir="resources" includes="schema/*.xsd,scripts/*.sh,images/*.png"/>
             <zipgroupfileset dir="${libs}" includes="*.jar" excludes="META-INF/*.SF"/>
             <zipfileset src="${libs}/commons-cli.jar" includes="${licence.files}" prefix="META-INF/licences/commons-cli"/>
             <zipfileset src="${libs}/flatlaf.jar" includes="${licence.files}" prefix="META-INF/licences/flatlaf"/>

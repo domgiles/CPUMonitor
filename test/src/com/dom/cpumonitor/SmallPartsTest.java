@@ -20,6 +20,11 @@ class SmallPartsTest {
         String[] lines=out.toString().split("\r\n"); assertTrue(lines[1].matches("\"Node, 1\",\\d\\d:\\d\\d:\\d\\d,1\\.00,2\\.00,,,3\\.00,4\\.00,50\\.00,0\\.00,0\\.00,0\\.00,2\\.00,"),lines[1]);
         assertEquals(lines[0].split(",",-1).length,lines[1].replace("Node, 1","").split(",",-1).length);
     }
+    @Test void theIconIsThereAtEverySize() throws Exception {
+        BufferedImage icon=AppIcon.image(); assertEquals(512,icon.getWidth()); assertEquals(0,icon.getRGB(0,0)>>>24);
+        BufferedImage mac=AppIcon.withSpaceAround(icon); assertEquals(636,mac.getWidth()); assertEquals(0,mac.getRGB(318,50)>>>24); assertEquals(255,mac.getRGB(318,100)>>>24);
+        assertEquals(java.util.List.of(16,20,24,32,40,48,64,128,256),AppIcon.images().stream().map(i->i.getWidth(null)).toList());
+    }
     @Test void commandLine() throws Exception {
         assertEquals(new CPUMonitorMain.Choices(Path.of("cpu.xml"),false,null),CPUMonitorMain.choices(new String[0]));
         assertEquals(CPUMonitorFrame.Corner.BOTTOM_RIGHT,CPUMonitorMain.choices(new String[]{"-md"}).corner()); assertEquals(CPUMonitorFrame.Corner.TOP_LEFT,CPUMonitorMain.choices(new String[]{"--small","top-left"}).corner());

@@ -36,7 +36,7 @@ public final class CPUMonitorMain {
         HostsFile.Contents configuration=!choices.chosen() && !Files.exists(choices.file()) ? new HostsFile.Contents(HostsFile.TITLE,List.of()) : store.read();
         AppSettings settings=new AppSettings(SshHost.state().resolve("preferences.properties"));
         boolean systemDark=settings.appearance()==Theme.Appearance.SYSTEM && Theme.systemIsDark();
-        System.setProperty("apple.awt.application.name","CPU Monitor");
+        System.setProperty("apple.awt.application.name","CPU Monitor"); AppIcon.putInDock();
         SwingStartup.run(()->{
             Theme.apply(settings.appearance(),systemDark);
             CPUMonitorFrame frame=new CPUMonitorFrame(configuration,store,settings,systemDark);

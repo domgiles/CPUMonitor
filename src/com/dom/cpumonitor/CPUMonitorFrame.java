@@ -73,7 +73,7 @@ public final class CPUMonitorFrame extends JFrame {
     CPUMonitorFrame(HostsFile.Contents configuration,HostsFile store,AppSettings settings,boolean systemDark,HostMonitor.Factory factory) {
         this.store=store; this.settings=settings; this.systemDark=systemDark; this.appearance=settings.appearance();
         this.factory=factory!=null ? factory : host->new HostMonitor(host,new HostPoller(host,preferences::refreshSeconds));
-        setTitle(configuration.title()); setIconImages(Ui.Mark.images());
+        setTitle(configuration.title()); setIconImages(AppIcon.images());
         buildFull(); buildSmall();
         Ui.Surface content=new Ui.Surface(new BorderLayout(),()->Theme.now().ground(),""); setContentPane(content); content.add(full);
         content.setFocusable(true); // Opens without a button already picked out.
